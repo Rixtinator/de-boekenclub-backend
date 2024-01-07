@@ -22,8 +22,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @CrossOrigin (origins = "http://localhost:4200", maxAge = 3600, allowCredentials = "true")
 @RequestMapping("/api/v1/auth")
@@ -42,10 +40,6 @@ public class AuthenticationController {
     @Autowired
     private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private final AuthenticationService authenticationService;
-
-    // signin and signup with cookie
     @PostMapping("/signin")
     public ResponseEntity<?> signin(@Valid @RequestBody LoginRequest loginRequest) {
         Authentication authentication = authenticationManager
@@ -65,7 +59,7 @@ public class AuthenticationController {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
         }
 
-        signupRequest.setRole(Role.ADMIN);
+        signupRequest.setRole(Role.USER);
         User user = new User(signupRequest.getFirstname(),
                 signupRequest.getLastname(),
                 signupRequest.getEmail(),
@@ -82,21 +76,4 @@ public class AuthenticationController {
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(new MessageResponse("You've been signed out!"));
     }
-
-
-    // register and authenticate without cookie
-    @PostMapping("/register")
-    public ResponseEntity<AuthenticationResponse> register(
-            @RequestBody RegisterRequest request
-    ){
-        return ResponseEntity.ok(authenticationService.register(request));
-    }
-
-    @PostMapping("/authenticate")
-    public ResponseEntity<AuthenticationResponse> authenticate(
-            @RequestBody AuthenticationRequest request
-    ){
-        return ResponseEntity.ok(authenticationService.authenticate(request));
-    }
-
 }
