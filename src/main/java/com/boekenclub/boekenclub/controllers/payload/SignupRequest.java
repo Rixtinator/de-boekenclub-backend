@@ -1,6 +1,6 @@
-package com.boekenclub.boekenclub.auth.payload;
+package com.boekenclub.boekenclub.controllers.payload;
 
-import com.boekenclub.boekenclub.user.Role;
+import com.boekenclub.boekenclub.models.Role;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.Email;

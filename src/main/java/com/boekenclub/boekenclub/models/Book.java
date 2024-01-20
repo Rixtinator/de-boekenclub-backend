@@ -1,7 +1,6 @@
-package com.boekenclub.boekenclub.book;
+package com.boekenclub.boekenclub.models;
 
 
-import com.boekenclub.boekenclub.user.User;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,8 +10,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class Book {
 
-    @ManyToOne
-    User user;
+//    @ManyToOne
+//    User user;
 
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)

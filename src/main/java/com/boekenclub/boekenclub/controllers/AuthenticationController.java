@@ -1,13 +1,13 @@
-package com.boekenclub.boekenclub.auth;
+package com.boekenclub.boekenclub.controllers;
 
-import com.boekenclub.boekenclub.auth.payload.LoginRequest;
-import com.boekenclub.boekenclub.auth.payload.MessageResponse;
-import com.boekenclub.boekenclub.auth.payload.SignupRequest;
-import com.boekenclub.boekenclub.auth.payload.UserInfoResponse;
+import com.boekenclub.boekenclub.controllers.payload.LoginRequest;
+import com.boekenclub.boekenclub.controllers.payload.MessageResponse;
+import com.boekenclub.boekenclub.controllers.payload.SignupRequest;
+import com.boekenclub.boekenclub.controllers.payload.UserInfoResponse;
 import com.boekenclub.boekenclub.config.JwtService;
-import com.boekenclub.boekenclub.user.Role;
-import com.boekenclub.boekenclub.user.User;
-import com.boekenclub.boekenclub.user.UserRepository;
+import com.boekenclub.boekenclub.models.Role;
+import com.boekenclub.boekenclub.models.User;
+import com.boekenclub.boekenclub.repositories.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;

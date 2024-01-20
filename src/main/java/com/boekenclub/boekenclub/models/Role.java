@@ -1,4 +1,4 @@
-package com.boekenclub.boekenclub.user;
+package com.boekenclub.boekenclub.models;
 
 public enum Role {
 

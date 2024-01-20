@@ -1,4 +1,4 @@
-package com.boekenclub.boekenclub.auth.payload;
+package com.boekenclub.boekenclub.controllers.payload;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;

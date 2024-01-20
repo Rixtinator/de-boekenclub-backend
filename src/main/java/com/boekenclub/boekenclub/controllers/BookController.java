@@ -1,5 +1,7 @@
-package com.boekenclub.boekenclub.book;
+package com.boekenclub.boekenclub.controllers;
 
+import com.boekenclub.boekenclub.repositories.BookRepository;
+import com.boekenclub.boekenclub.models.Book;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindingResult;

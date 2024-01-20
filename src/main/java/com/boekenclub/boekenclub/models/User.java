@@ -1,4 +1,4 @@
-package com.boekenclub.boekenclub.user;
+package com.boekenclub.boekenclub.models;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;

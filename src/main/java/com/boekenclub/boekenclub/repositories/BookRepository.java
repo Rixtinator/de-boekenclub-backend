@@ -1,5 +1,6 @@
-package com.boekenclub.boekenclub.book;
+package com.boekenclub.boekenclub.repositories;
 
+import com.boekenclub.boekenclub.models.Book;
 import org.springframework.data.repository.CrudRepository;
 import java.util.Optional;
 
