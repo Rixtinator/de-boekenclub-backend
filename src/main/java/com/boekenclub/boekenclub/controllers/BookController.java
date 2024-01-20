@@ -40,10 +40,10 @@ public class BookController {
         return bookRepository.findById(id);
     }
 
-    @GetMapping("/books/users/{userId}")
-    Iterable<Book> findByUserId(@PathVariable Integer userId) {
-        return bookRepository.findByUserId(userId);
-    }
+//    @GetMapping("/books/users/{userId}")
+//    Iterable<Book> findByUserId(@PathVariable Integer userId) {
+//        return bookRepository.findByUserId(userId);
+//    }
 
     @DeleteMapping("/books/{id}")
     void delete(@PathVariable int id) {

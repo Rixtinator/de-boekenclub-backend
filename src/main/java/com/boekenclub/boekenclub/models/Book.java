@@ -5,13 +5,15 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Set;
+
 @Entity
 @Data
 @NoArgsConstructor
 public class Book {
 
-//    @ManyToOne
-//    User user;
+    @OneToMany(mappedBy = "book")
+    Set<Ownership> ownership;
 
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)

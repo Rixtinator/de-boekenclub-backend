@@ -13,6 +13,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 @Data
 @Builder
@@ -21,6 +22,9 @@ import java.util.List;
 @Entity
 @Table (name = "_user")
 public class User implements UserDetails {
+
+    @OneToMany(mappedBy = "user")
+    Set<Ownership> ownership;
 
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)
