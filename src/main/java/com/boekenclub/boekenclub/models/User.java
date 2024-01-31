@@ -1,5 +1,6 @@
 package com.boekenclub.boekenclub.models;
 
+import com.boekenclub.boekenclub.models.enums.Role;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -23,8 +24,8 @@ import java.util.Set;
 @Table (name = "_user")
 public class User implements UserDetails {
 
-    @OneToMany(mappedBy = "user")
-    Set<Ownership> ownership;
+//    @OneToMany(mappedBy = "user")
+//    Set<Ownership> ownership;
 
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)

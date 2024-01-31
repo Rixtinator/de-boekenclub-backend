@@ -53,13 +53,8 @@ public class BookController {
     @GetMapping("/books")
     Iterable<Book> findAll() { return bookRepository.findAll(); }
 
-//    @GetMapping("/books/{id}")
-//    Optional<Book> findById(@PathVariable  Integer id){
-//        return bookRepository.findById(id);
-//    }
-
     @GetMapping("/books/{id}")
-    Optional<Pair> findById(@PathVariable  Integer id){
+    Optional<Pair> findById(@PathVariable Integer id){
         Optional<Book> book = bookRepository.findById(id);
         List<Ownership> ownerships = ownershipRepository.findOwnershipsByBook_Id(id);
         List<String> owners = new ArrayList<>();
@@ -68,8 +63,8 @@ public class BookController {
             owners.add(user.getFirstname());
         }
 
-        Pair bookAndUserFirstname = new Pair<>(book.get(), owners);
-        return Optional.of(bookAndUserFirstname);
+        Pair bookAndOwners = new Pair<>(book.get(), owners);
+        return Optional.of(bookAndOwners);
     }
 
 //    @GetMapping("/books/users/{userId}")
@@ -78,7 +73,7 @@ public class BookController {
 //    }
 
     @DeleteMapping("/books/{id}")
-    void delete(@PathVariable int id) {
+    void delete(@PathVariable Integer id) {
         bookRepository.deleteById(id);
     }
 

@@ -5,7 +5,7 @@ import com.boekenclub.boekenclub.controllers.payload.MessageResponse;
 import com.boekenclub.boekenclub.controllers.payload.SignupRequest;
 import com.boekenclub.boekenclub.controllers.payload.UserInfoResponse;
 import com.boekenclub.boekenclub.config.JwtService;
-import com.boekenclub.boekenclub.models.Role;
+import com.boekenclub.boekenclub.models.enums.Role;
 import com.boekenclub.boekenclub.models.User;
 import com.boekenclub.boekenclub.repositories.UserRepository;
 import jakarta.validation.Valid;
@@ -21,6 +21,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 @RestController
 @CrossOrigin (origins = "http://localhost:4200", maxAge = 3600, allowCredentials = "true")

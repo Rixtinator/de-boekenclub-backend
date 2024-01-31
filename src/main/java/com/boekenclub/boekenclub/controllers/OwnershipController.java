@@ -17,8 +17,8 @@ public class OwnershipController {
     @Autowired
     OwnershipRepository ownershipRepository;
 
-//    @GetMapping("/ownerships/{id}")
-//    Optional<List<Ownership>> findOwnershipsByBookId(@PathVariable  Integer id) {
-//        return ownershipRepository.findOwnershipsByBook_Id(id);
-//    }
+    @GetMapping("/ownerships/{id}")
+    Optional<List<Ownership>> findOwnershipsByBookId(@PathVariable  Integer id) {
+        return Optional.ofNullable(ownershipRepository.findOwnershipsByBook_Id(id));
+    }
 }
