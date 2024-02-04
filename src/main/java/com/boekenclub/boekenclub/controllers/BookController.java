@@ -2,13 +2,16 @@ package com.boekenclub.boekenclub.controllers;
 
 import com.boekenclub.boekenclub.models.Ownership;
 import com.boekenclub.boekenclub.models.User;
+import com.boekenclub.boekenclub.models.UserRelationship;
 import com.boekenclub.boekenclub.repositories.BookRepository;
 import com.boekenclub.boekenclub.models.Book;
 import com.boekenclub.boekenclub.repositories.OwnershipRepository;
+import com.boekenclub.boekenclub.repositories.UserRelationshipRepository;
 import com.boekenclub.boekenclub.repositories.UserRepository;
 import org.antlr.v4.runtime.misc.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.BindingResult;
@@ -34,6 +37,9 @@ public class BookController {
     @Autowired
     OwnershipRepository ownershipRepository;
 
+    @Autowired
+    UserRelationshipRepository userRelationshipRepository;
+
     @PostMapping("/books")
     public Book add(@RequestBody Book book) {
         if ( bookRepository.findByTitleAndAuthor(book.getTitle(), book.getAuthor()).isPresent())
@@ -54,7 +60,7 @@ public class BookController {
     Iterable<Book> findAll() { return bookRepository.findAll(); }
 
     @GetMapping("/books/{id}")
-    Optional<Pair> findById(@PathVariable Integer id){
+    Optional<Pair> getByBookId(@PathVariable Integer id){
         Optional<Book> book = bookRepository.findById(id);
         List<Ownership> ownerships = ownershipRepository.findOwnershipsByBook_Id(id);
         List<String> owners = new ArrayList<>();
@@ -67,10 +73,46 @@ public class BookController {
         return Optional.of(bookAndOwners);
     }
 
-//    @GetMapping("/books/users/{userId}")
-//    Iterable<Book> findByUserId(@PathVariable Integer userId) {
-//        return bookRepository.findByUserId(userId);
-//    }
+    @GetMapping("/books/user")
+    Iterable<Book> getBooksFromUserId() {
+        List<Ownership> ownerships = ownershipRepository.findOwnershipsByUser_Id(getUser().getId());
+        List<Book> books = new ArrayList<>();
+        for (Ownership ownership : ownerships) {
+            Book book = ownership.getBook();
+            books.add(book);
+        }
+        return books;
+    }
+
+    @GetMapping("/books/users")
+    Iterable<Book> getBooksFromUserAndFriends() {
+        List<User> allFriends = findAllFriends();
+        List<Book> books = (List<Book>) getBooksFromUserId();
+        for (User user : allFriends) {
+            List<Ownership> ownerships = ownershipRepository.findOwnershipsByUser_Id(user.getId());
+            for (Ownership ownership : ownerships) {
+                Book book = ownership.getBook();
+                books.add(book);
+            }
+        }
+        return books;
+    }
+
+    private List<User> findAllFriends() {
+        // nu nog alle relaties, nog filteren op type 'friend'
+        List<User> allFriends = new ArrayList<>();
+        List<UserRelationship> userRelationshipListUserOne = userRelationshipRepository.findUserRelationshipByUserOneId(getUser().getId());
+        for (UserRelationship userRelationship : userRelationshipListUserOne) {
+            User user = userRelationship.getUserTwo();
+            allFriends.add(user);
+        }
+        List<UserRelationship> userRelationshipListUserTwo = userRelationshipRepository.findUserRelationshipByUserTwoId(getUser().getId());
+        for (UserRelationship userRelationship : userRelationshipListUserTwo) {
+            User user = userRelationship.getUserOne();
+            allFriends.add(user);
+        }
+        return allFriends;
+    }
 
     @DeleteMapping("/books/{id}")
     void delete(@PathVariable Integer id) {

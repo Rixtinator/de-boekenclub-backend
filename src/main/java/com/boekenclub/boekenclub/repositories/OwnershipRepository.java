@@ -9,4 +9,6 @@ import java.util.Optional;
 
 public interface OwnershipRepository extends CrudRepository<Ownership, Integer> {
     List<Ownership> findOwnershipsByBook_Id(Integer id);
+
+    List<Ownership> findOwnershipsByUser_Id(Integer id);
 }
