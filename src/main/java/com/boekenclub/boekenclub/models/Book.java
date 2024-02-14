@@ -11,9 +11,6 @@ import java.util.Set;
 @Data
 @NoArgsConstructor
 public class Book {
-//
-//    @OneToMany(mappedBy = "book")
-//    Set<Ownership> ownership;
 
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)

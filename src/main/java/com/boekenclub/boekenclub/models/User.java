@@ -24,9 +24,6 @@ import java.util.Set;
 @Table (name = "_user")
 public class User implements UserDetails {
 
-//    @OneToMany(mappedBy = "user")
-//    Set<Ownership> ownership;
-
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Integer id;
