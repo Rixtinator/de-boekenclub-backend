@@ -2,18 +2,13 @@ package com.boekenclub.boekenclub.controllers;
 
 import com.boekenclub.boekenclub.models.Ownership;
 import com.boekenclub.boekenclub.models.User;
-import com.boekenclub.boekenclub.models.UserRelationship;
 import com.boekenclub.boekenclub.repositories.BookRepository;
 import com.boekenclub.boekenclub.models.Book;
 import com.boekenclub.boekenclub.repositories.OwnershipRepository;
-import com.boekenclub.boekenclub.repositories.UserRelationshipRepository;
 import com.boekenclub.boekenclub.repositories.UserRepository;
 import org.antlr.v4.runtime.misc.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -38,7 +33,13 @@ public class BookController {
     OwnershipRepository ownershipRepository;
 
     @Autowired
-    UserRelationshipRepository userRelationshipRepository;
+    UserRelationshipController userRelationshipController;
+
+    @Autowired
+    OwnershipController ownershipController;
+
+    @Autowired
+    UserController userController;
 
     @PostMapping("/books")
     public Book add(@RequestBody Book book) {
@@ -46,7 +47,7 @@ public class BookController {
             throw new IllegalArgumentException ("bestaat al");
         else {
             Book savedBook = bookRepository.save(book);
-            ownershipRepository.save(setOwnership(book, getUser()));
+            ownershipController.saveOwnership(book, userController.getUser());
             return savedBook;
         }
     }
@@ -75,7 +76,7 @@ public class BookController {
 
     @GetMapping("/books/user")
     Iterable<Book> getBooksFromUserId() {
-        List<Ownership> ownerships = ownershipRepository.findOwnershipsByUser_Id(getUser().getId());
+        List<Ownership> ownerships = ownershipRepository.findOwnershipsByUser_Id(userController.getUser().getId());
         List<Book> books = new ArrayList<>();
         for (Ownership ownership : ownerships) {
             Book book = ownership.getBook();
@@ -86,10 +87,11 @@ public class BookController {
 
     @GetMapping("/books/users")
     Iterable<Book> getBooksFromUserAndFriends() {
-        List<User> allFriends = findAllFriends();
+        List<User> allFriends = userRelationshipController.findAllFriends(userController.getUser().getId());
         List<Book> books = (List<Book>) getBooksFromUserId();
         for (User user : allFriends) {
             List<Ownership> ownerships = ownershipRepository.findOwnershipsByUser_Id(user.getId());
+            System.out.println(ownerships);
             for (Ownership ownership : ownerships) {
                 Book book = ownership.getBook();
                 books.add(book);
@@ -98,48 +100,21 @@ public class BookController {
         return books;
     }
 
-    private List<User> findAllFriends() {
-        // nu nog alle relaties, nog filteren op type 'friend'
-        List<User> allFriends = new ArrayList<>();
-        List<UserRelationship> userRelationshipListUserOne = userRelationshipRepository.findUserRelationshipByUserOneId(getUser().getId());
-        for (UserRelationship userRelationship : userRelationshipListUserOne) {
-            User user = userRelationship.getUserTwo();
-            allFriends.add(user);
-        }
-        List<UserRelationship> userRelationshipListUserTwo = userRelationshipRepository.findUserRelationshipByUserTwoId(getUser().getId());
-        for (UserRelationship userRelationship : userRelationshipListUserTwo) {
-            User user = userRelationship.getUserOne();
-            allFriends.add(user);
-        }
-        return allFriends;
-    }
-
-    @DeleteMapping("/books/{id}")
+    // werkt nu niet omdat book verbonden is aan ownership
+/*    @DeleteMapping("/books/{id}")
     void delete(@PathVariable Integer id) {
         bookRepository.deleteById(id);
-    }
+    }*/
 
+    // even uitzoeken of generieke exceptionklasse handiger is?
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     List<FieldError> methodArgumentNotValidException (MethodArgumentNotValidException ex) {
         BindingResult result = ex.getBindingResult();
-        return result.getFieldErrors(); }
+        return result.getFieldErrors();
+    }
 
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(IllegalArgumentException.class)
     String illegalArgumentException (IllegalArgumentException ex) { return ex.getMessage(); }
-
-
-    User getUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String currentPrincipalName = authentication.getName();
-        return userRepository.findByEmail(currentPrincipalName);
-    }
-
-    Ownership setOwnership(Book book, User user) {
-        Ownership newOwnership = new Ownership();
-        newOwnership.setBook(book);
-        newOwnership.setUser(user);
-        return newOwnership;
-    }
 }

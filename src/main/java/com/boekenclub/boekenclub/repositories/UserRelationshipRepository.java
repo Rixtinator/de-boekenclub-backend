@@ -1,7 +1,5 @@
 package com.boekenclub.boekenclub.repositories;
 
-import com.boekenclub.boekenclub.models.Ownership;
-import com.boekenclub.boekenclub.models.User;
 import com.boekenclub.boekenclub.models.UserRelationship;
 import org.springframework.data.repository.CrudRepository;
 
@@ -12,5 +10,4 @@ public interface UserRelationshipRepository extends CrudRepository<UserRelations
     List<UserRelationship> findUserRelationshipByUserOneId (Integer id);
 
     List<UserRelationship> findUserRelationshipByUserTwoId (Integer id);
-
 }

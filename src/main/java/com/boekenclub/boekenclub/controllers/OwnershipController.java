@@ -1,13 +1,11 @@
 package com.boekenclub.boekenclub.controllers;
 
+import com.boekenclub.boekenclub.models.Book;
 import com.boekenclub.boekenclub.models.Ownership;
 import com.boekenclub.boekenclub.models.User;
 import com.boekenclub.boekenclub.repositories.OwnershipRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Optional;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:4200", maxAge = 3600, allowCredentials = "true")
@@ -17,8 +15,19 @@ public class OwnershipController {
     @Autowired
     OwnershipRepository ownershipRepository;
 
-/*    @GetMapping("/ownerships/{id}")
-    Optional<List<Ownership>> findOwnershipsByBookId(@PathVariable  Integer id) {
-        return Optional.ofNullable(ownershipRepository.findOwnershipsByBook_Id(id));
-    }*/
+    @Autowired
+    UserController userController;
+
+    public void saveOwnership(Book book, User user) {
+        Ownership ownership = new Ownership();
+        ownership.setBook(book);
+        ownership.setUser(user);
+        ownershipRepository.save(ownership);
+    }
+
+    @DeleteMapping("/ownership/{id}")
+    public void deleteOwnership(@PathVariable Integer id) {
+        Ownership ownership = ownershipRepository.findOwnershipByBook_IdAndUser_Id(id, userController.getUser().getId());
+        ownershipRepository.deleteById(ownership.getId());
+    }
 }
