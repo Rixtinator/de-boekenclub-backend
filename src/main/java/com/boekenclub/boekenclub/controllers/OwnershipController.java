@@ -8,8 +8,6 @@ import com.boekenclub.boekenclub.repositories.OwnershipRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
-
 @RestController
 @CrossOrigin(origins = "http://localhost:4200", maxAge = 3600, allowCredentials = "true")
 @RequestMapping("/api")
@@ -41,7 +39,7 @@ public class OwnershipController {
         ownershipRepository.save(ownership);
     }
 
-    @DeleteMapping("/ownership/{id}")
+    @DeleteMapping("/books/{id}")
     public void deleteOwnership(@PathVariable Integer id) {
         Ownership ownership = ownershipRepository.findOwnershipByBook_IdAndUser_Id(id, userController.getUser().getId());
         ownershipRepository.deleteById(ownership.getId());

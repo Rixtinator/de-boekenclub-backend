@@ -7,8 +7,6 @@ import com.boekenclub.boekenclub.models.Book;
 import com.boekenclub.boekenclub.repositories.OwnershipRepository;
 import com.boekenclub.boekenclub.repositories.UserRepository;
 import org.antlr.v4.runtime.misc.Pair;
-import org.hibernate.annotations.Cascade;
-import org.hibernate.annotations.CascadeType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindingResult;
