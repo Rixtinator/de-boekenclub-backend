@@ -7,6 +7,8 @@ import com.boekenclub.boekenclub.models.Book;
 import com.boekenclub.boekenclub.repositories.OwnershipRepository;
 import com.boekenclub.boekenclub.repositories.UserRepository;
 import org.antlr.v4.runtime.misc.Pair;
+import org.hibernate.annotations.Cascade;
+import org.hibernate.annotations.CascadeType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindingResult;
@@ -36,20 +38,10 @@ public class BookController {
     UserRelationshipController userRelationshipController;
 
     @Autowired
-    OwnershipController ownershipController;
-
-    @Autowired
     UserController userController;
 
-    @PostMapping("/books")
     public Book add(@RequestBody Book book) {
-        if ( bookRepository.findByTitleAndAuthor(book.getTitle(), book.getAuthor()).isPresent())
-            throw new IllegalArgumentException ("bestaat al");
-        else {
-            Book savedBook = bookRepository.save(book);
-            ownershipController.saveOwnership(book, userController.getUser());
-            return savedBook;
-        }
+        return bookRepository.save(book);
     }
 
     @PutMapping("/books")
@@ -91,7 +83,6 @@ public class BookController {
         List<Book> books = (List<Book>) getBooksFromUserId();
         for (User user : allFriends) {
             List<Ownership> ownerships = ownershipRepository.findOwnershipsByUser_Id(user.getId());
-            System.out.println(ownerships);
             for (Ownership ownership : ownerships) {
                 Book book = ownership.getBook();
                 books.add(book);

@@ -3,9 +3,12 @@ package com.boekenclub.boekenclub.controllers;
 import com.boekenclub.boekenclub.models.Book;
 import com.boekenclub.boekenclub.models.Ownership;
 import com.boekenclub.boekenclub.models.User;
+import com.boekenclub.boekenclub.repositories.BookRepository;
 import com.boekenclub.boekenclub.repositories.OwnershipRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:4200", maxAge = 3600, allowCredentials = "true")
@@ -14,9 +17,22 @@ public class OwnershipController {
 
     @Autowired
     OwnershipRepository ownershipRepository;
+    @Autowired
+    BookRepository bookRepository;
 
     @Autowired
     UserController userController;
+    @Autowired
+    BookController bookController;
+
+    @PostMapping("/books")
+    public void addOwnership(@RequestBody Book book) {
+        Book excistingBook = bookRepository.findByTitleAndAuthor(book.getTitle(), book.getAuthor());
+        if (excistingBook == null) {
+            excistingBook = bookController.add(book);
+        }
+        saveOwnership(excistingBook, userController.getUser());
+    }
 
     public void saveOwnership(Book book, User user) {
         Ownership ownership = new Ownership();
