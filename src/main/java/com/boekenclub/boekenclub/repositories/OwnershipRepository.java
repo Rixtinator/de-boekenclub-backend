@@ -16,16 +16,14 @@ public interface OwnershipRepository extends CrudRepository<Ownership, Integer> 
     Ownership findOwnershipByBook_IdAndUser_Id(Integer bookId, Integer userId);
 
     @Query(value = "SELECT u.firstname " +
-            "FROM _user u " +
-            "JOIN Ownership o ON u.id = o.user_id " +
-            "WHERE o.book_id = ?1",
-            nativeQuery = true)
+            "FROM User u " +
+            "JOIN Ownership o ON u.id = o.user.id " +
+            "WHERE o.book.id = ?1")
     List<String> findUsernamesByBookId(Integer id);
 
     @Query(value = "SELECT DISTINCT b " +
-            "FROM book b " +
-            "JOIN Ownership o ON b.id = o.book_id " +
-            "WHERE o.user_id = ?1",
-            nativeQuery = true)
+            "FROM Book b " +
+            "JOIN Ownership o ON b.id = o.book.id " +
+            "WHERE o.user.id = ?1")
     List<Book> getBooksFromUserId(Integer id);
 }
