@@ -24,12 +24,14 @@ public class OwnershipController {
     BookController bookController;
 
     @PostMapping("/books")
-    public void addOwnership(@RequestBody Book book) {
+    public Book addOwnership(@RequestBody Book book) {
         Book excistingBook = bookRepository.findByTitleAndAuthor(book.getTitle(), book.getAuthor());
         if (excistingBook == null) {
+            System.out.println("boek nog niet aanwezig, wordt nu voor je opgeslagen");
             excistingBook = bookController.add(book);
         }
         saveOwnership(excistingBook, userController.getUser());
+        return excistingBook;
     }
 
     public void saveOwnership(Book book, User user) {

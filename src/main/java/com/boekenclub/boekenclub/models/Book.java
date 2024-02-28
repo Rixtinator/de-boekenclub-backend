@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -21,4 +22,5 @@ public class Book {
 
     @Column(columnDefinition = "TEXT")
     String summary;
+
 }

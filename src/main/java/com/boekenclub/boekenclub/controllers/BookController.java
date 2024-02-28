@@ -51,32 +51,30 @@ public class BookController {
     Iterable<Book> findAll() { return bookRepository.findAll(); }
 
     @GetMapping("/books/{id}")
-    Optional<Pair> getByBookId(@PathVariable Integer id){
+    Optional<Pair> getBookAndOwnersByBookId(@PathVariable Integer id){
         Optional<Book> book = bookRepository.findById(id);
-        List<Ownership> ownerships = ownershipRepository.findOwnershipsByBook_Id(id);
-        List<String> owners = new ArrayList<>();
-        for (Ownership ownership : ownerships) {
-            User user = ownership.getUser();
-            owners.add(user.getFirstname());
-        }
-
+        // kijken of spring hier iets voor (pagination heet het in php) (PagingAndSortingRepository)
+        List<String> owners = ownershipRepository.findUsernamesByBookId(id);
         Pair bookAndOwners = new Pair<>(book.get(), owners);
         return Optional.of(bookAndOwners);
     }
 
     @GetMapping("/books/user")
     Iterable<Book> getBooksFromUserId() {
-        List<Ownership> ownerships = ownershipRepository.findOwnershipsByUser_Id(userController.getUser().getId());
-        List<Book> books = new ArrayList<>();
-        for (Ownership ownership : ownerships) {
-            Book book = ownership.getBook();
-            books.add(book);
-        }
+        // dit kan ook veel makkelijker, waarschijnlijk met spring en in repository
+//        List<Ownership> ownerships = ownershipRepository.findOwnershipsByUser_Id(userController.getUser().getId());
+//        List<Book> books = new ArrayList<>();
+//        for (Ownership ownership : ownerships) {
+//            Book book = ownership.getBook();
+//            books.add(book);
+//        }
+        List<Book> books = ownershipRepository.getBooksFromUserId(userController.getUser().getId());
         return books;
     }
 
     @GetMapping("/books/users")
     Iterable<Book> getBooksFromUserAndFriends() {
+        // ownership repository, geef mij alle boeken die door iemand in deze vriendenlijst heeft (overlap van boeken)
         List<User> allFriends = userRelationshipController.findAllFriends(userController.getUser().getId());
         List<Book> books = (List<Book>) getBooksFromUserId();
         for (User user : allFriends) {
