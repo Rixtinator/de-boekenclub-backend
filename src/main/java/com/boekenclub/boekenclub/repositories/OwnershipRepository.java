@@ -9,10 +9,6 @@ import org.springframework.data.repository.CrudRepository;
 import java.util.List;
 
 public interface OwnershipRepository extends CrudRepository<Ownership, Integer> {
-    List<Ownership> findOwnershipsByBook_Id(Integer id);
-
-    List<Ownership> findOwnershipsByUser_Id(Integer id);
-
     Ownership findOwnershipByBook_IdAndUser_Id(Integer bookId, Integer userId);
 
     @Query(value = "SELECT u.firstname " +
@@ -26,4 +22,10 @@ public interface OwnershipRepository extends CrudRepository<Ownership, Integer> 
             "JOIN Ownership o ON b.id = o.book.id " +
             "WHERE o.user.id = ?1")
     List<Book> getBooksFromUserId(Integer id);
+
+    @Query(value = "SELECT DISTINCT b " +
+            "FROM Book b " +
+            "JOIN Ownership o ON b.id = o.book.id " +
+            "WHERE o.user IN ?1")
+    List<Book> getBooksFromUserList(List<User> users);
 }

@@ -1,13 +1,26 @@
 package com.boekenclub.boekenclub.repositories;
 
+import com.boekenclub.boekenclub.models.User;
 import com.boekenclub.boekenclub.models.UserRelationship;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 import java.util.List;
 
 public interface UserRelationshipRepository extends CrudRepository<UserRelationship, Integer> {
 
-    List<UserRelationship> findUserRelationshipByUserOneId (Integer id);
+    // krijg lijst met alle vrienden in boekenclub, inclusief de gebruiker zelf
+    @Query(value = "SELECT u " +
+            "FROM User u " +
+            "JOIN UserRelationship r ON u.id = r.userOne.id OR u.id = r.userTwo.id " +
+            "WHERE r.relationshipType = 'FRIENDS' AND r.userOne.id = ?1 OR r.userTwo.id = ?1")
+    List<User> findAllFriends(Integer id);
 
-    List<UserRelationship> findUserRelationshipByUserTwoId (Integer id);
+    // krijg lijst met alle eerste namen van vrienden, exclusief de gebruiker zelf
+    @Query(value = "SELECT u.firstname " +
+            "FROM User u " +
+            "JOIN UserRelationship r ON u.id = r.userOne.id OR u.id = r.userTwo.id " +
+            "WHERE r.relationshipType = 'FRIENDS' AND (r.userOne.id = ?1 OR r.userTwo.id = ?1)" +
+            "AND NOT u.id = ?1")
+    List<String> findAllFriendsUsernamesFromUserId(Integer id);
 }
