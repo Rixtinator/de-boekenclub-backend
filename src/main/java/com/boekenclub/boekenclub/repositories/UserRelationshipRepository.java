@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface UserRelationshipRepository extends CrudRepository<UserRelationship, Integer> {
 
@@ -23,4 +24,13 @@ public interface UserRelationshipRepository extends CrudRepository<UserRelations
             "WHERE r.relationshipType = 'FRIENDS' AND (r.userOne.id = ?1 OR r.userTwo.id = ?1)" +
             "AND NOT u.id = ?1")
     List<String> findAllFriendsUsernamesFromUserId(Integer id);
+
+    @Query(value = "SELECT u " +
+            "FROM User u " +
+            "JOIN UserRelationship r ON u.id = r.userOne.id OR u.id = r.userTwo.id " +
+            "WHERE r.relationshipType = 'REQUESTED' AND (r.userOne.id = ?1 OR r.userTwo.id = ?1)" +
+            "AND NOT u.id = ?1")
+    List<User> findAllRequestUsersFromUserId(Integer id);
+
+    Optional<UserRelationship> findUserRelationshipByUserOneAndUserTwo(User user1, User user2);
 }

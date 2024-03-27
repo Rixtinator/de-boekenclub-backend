@@ -22,4 +22,8 @@ public class UserController {
         String currentPrincipalName = authentication.getName();
         return userRepository.findByEmail(currentPrincipalName);
     }
+
+    User getUserByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
 }
