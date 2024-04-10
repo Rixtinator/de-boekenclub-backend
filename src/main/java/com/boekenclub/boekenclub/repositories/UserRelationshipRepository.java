@@ -28,9 +28,21 @@ public interface UserRelationshipRepository extends CrudRepository<UserRelations
     @Query(value = "SELECT u " +
             "FROM User u " +
             "JOIN UserRelationship r ON u.id = r.userOne.id OR u.id = r.userTwo.id " +
-            "WHERE r.relationshipType = 'REQUESTED' AND (r.userOne.id = ?1 OR r.userTwo.id = ?1)" +
+            "WHERE r.relationshipType = 'REQUESTED' AND r.userTwo.id = ?1" +
             "AND NOT u.id = ?1")
     List<User> findAllRequestUsersFromUserId(Integer id);
 
-    Optional<UserRelationship> findUserRelationshipByUserOneAndUserTwo(User user1, User user2);
+    @Query(value = "SELECT r.id " +
+            "FROM UserRelationship r " +
+            "JOIN User u ON u.id = r.userOne.id OR u.id = r.userTwo.id " +
+            "WHERE (r.userOne.id = ?1 AND r.userTwo.id = ?2) " +
+            "OR (r.userTwo.id = ?1 AND r.userOne.id = ?2)")
+    Optional<UserRelationship> findUserRelationshipByUserOneAndUserTwo(Integer askerRequestId, Integer receiverRequestId);
+
+    @Query(value = "SELECT r " +
+            "FROM UserRelationship r " +
+            "JOIN User u ON u.id = r.userOne.id OR u.id = r.userTwo.id " +
+            "WHERE r.relationshipType = 'REQUESTED' AND " +
+            "(r.userOne.id = ?1 AND r.userTwo.id = ?2)")
+    Optional<UserRelationship> findRequestedUserRelationshipByUserOneAndUserTwo(Integer askerRequestId, Integer receiverRequestId);
 }

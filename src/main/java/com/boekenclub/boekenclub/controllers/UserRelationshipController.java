@@ -31,31 +31,33 @@ public class UserRelationshipController {
     @PostMapping("/add-new-friends")
     public HttpStatus addFriendRequest(@RequestBody String email) {
         UserRelationship userRelationship = new UserRelationship();
-        User user1 = userController.getUser();
-        User user2 = userController.getUserByEmail(email);
-        if (user2 == null) {
+        User askerRequest = userController.getUser();
+        User receiverRequest = userController.getUserByEmail(email);
+        if (receiverRequest == null) {
             return HttpStatus.NOT_FOUND;
         }
-        Optional<UserRelationship> relationships = userRelationshipRepository.findUserRelationshipByUserOneAndUserTwo(user1, user2);
-        if (relationships.isPresent() || user1.equals(user2)) {
+        Optional<UserRelationship> relationships = userRelationshipRepository.findUserRelationshipByUserOneAndUserTwo(askerRequest.getId(), receiverRequest.getId());
+        if (relationships.isPresent() || askerRequest.equals(receiverRequest)) {
             return HttpStatus.BAD_REQUEST;
         }
-        userRelationship.setUserOne(user1);
-        userRelationship.setUserTwo(user2);
+        userRelationship.setUserOne(askerRequest); // aanvrager
+        userRelationship.setUserTwo(receiverRequest); // ontvanger
         userRelationship.setRelationshipType(RelationshipType.REQUESTED);
         userRelationshipRepository.save(userRelationship);
         return HttpStatus.CREATED;
     }
 
-//    @PutMapping("/update-friends")
-//    public HttpStatus updateFriendRequest(@RequestBody User user) {
-//        Optional<UserRelationship> userRelationship = userRelationshipRepository.findUserRelationshipByUserOneAndUserTwo(user, userController.getUser());
-//        if (userRelationship.isEmpty()) {
-//            return HttpStatus.BAD_REQUEST;
-//        }
-//        userRelationshipRepository.save(userRelationship.get());
-//        return HttpStatus.ACCEPTED;
-//    }
+    @PutMapping("/update-friends")
+    public HttpStatus updateFriendRequest(@RequestBody Integer askerRequestId) {
+        // askerRequest is always userOne
+        Optional<UserRelationship> userRelationship = userRelationshipRepository.findRequestedUserRelationshipByUserOneAndUserTwo(askerRequestId, userController.getUser().getId());
+        if (userRelationship.isEmpty()) {
+            return HttpStatus.BAD_REQUEST;
+        }
+        userRelationship.get().setRelationshipType(RelationshipType.FRIENDS);
+        userRelationshipRepository.save(userRelationship.get());
+        return HttpStatus.ACCEPTED;
+    }
 
     @GetMapping("/friends")
     List<String> findAllFriendNamesById() {
@@ -63,7 +65,7 @@ public class UserRelationshipController {
     }
 
     @GetMapping("/friend-requests")
-    List<User> findAllRequestNamesById() {
+    List<User> findAllRequestIdNamesById() {
         return userRelationshipRepository.findAllRequestUsersFromUserId(userController.getUser().getId());
     }
 
