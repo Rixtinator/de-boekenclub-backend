@@ -48,7 +48,7 @@ public class UserRelationshipController {
     }
 
     @PutMapping("/update-friends")
-    public HttpStatus updateFriendRequest(@RequestBody Integer askerRequestId) {
+    public HttpStatus acceptFriends(@RequestBody Integer askerRequestId) {
         // askerRequest is always userOne
         Optional<UserRelationship> userRelationship = userRelationshipRepository.findRequestedUserRelationshipByUserOneAndUserTwo(askerRequestId, userController.getUser().getId());
         if (userRelationship.isEmpty()) {

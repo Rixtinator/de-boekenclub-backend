@@ -2,9 +2,11 @@ package com.boekenclub.boekenclub.models;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Entity
 @Data
+@NoArgsConstructor
 public class Ownership {
     
     @Id

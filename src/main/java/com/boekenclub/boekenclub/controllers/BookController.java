@@ -10,6 +10,7 @@ import org.antlr.v4.runtime.misc.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,13 +49,34 @@ public class BookController {
     @GetMapping("/books")
     Iterable<Book> findAll() { return bookRepository.findAll(); }
 
+//    @GetMapping("/books/{id}")
+//    Optional<Pair> getBookAndOwnersByBookId(@PathVariable Integer id){
+//        Optional<Book> book = bookRepository.findById(id);
+//        List<User> owners = ownershipRepository.findOwnersByBookId(id);
+//        Pair bookAndOwners = new Pair<>(book.get(), owners);
+//        return Optional.of(bookAndOwners);
+//    }
+
     @GetMapping("/books/{id}")
-    Optional<Pair> getBookAndOwnersByBookId(@PathVariable Integer id){
+    Optional<Book> getBookByBookId(@PathVariable Integer id) {
         Optional<Book> book = bookRepository.findById(id);
-        // kijken of spring hier iets voor (pagination heet het in php) (PagingAndSortingRepository)
-        List<String> owners = ownershipRepository.findUsernamesByBookId(id);
-        Pair bookAndOwners = new Pair<>(book.get(), owners);
-        return Optional.of(bookAndOwners);
+        return book;
+    }
+
+    @GetMapping("books/{id}/ownerships")
+    Pair getOwnwershipsByBookId(@PathVariable Integer id) {
+        List<User> owners = ownershipRepository.findOwnersByBookId(id);
+        Iterator<User> iterator = owners.iterator();
+        Boolean ownedByUser = false;
+        while (iterator.hasNext()) {
+            User owner = iterator.next();
+            if(owner.getId().equals(userController.getUser().getId())) {
+                iterator.remove();
+                ownedByUser = true;
+            }
+        }
+        Pair bookOwnedBy = new Pair<>(owners, ownedByUser);
+        return bookOwnedBy;
     }
 
     @GetMapping("/books/user")

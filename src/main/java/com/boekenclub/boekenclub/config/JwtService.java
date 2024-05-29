@@ -47,7 +47,7 @@ public class JwtService {
         ResponseCookie cookie = ResponseCookie
                 .from(jwtCookie, jwts)
                 .path("/api")
-                .maxAge(24*60*60)
+                .maxAge(jwtExpirationMs)
                 .httpOnly(true)
                 .build();
         return cookie;

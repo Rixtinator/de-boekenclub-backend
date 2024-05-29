@@ -5,7 +5,6 @@ import com.boekenclub.boekenclub.models.Ownership;
 import com.boekenclub.boekenclub.models.User;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
-
 import java.util.List;
 
 public interface OwnershipRepository extends CrudRepository<Ownership, Integer> {
@@ -16,6 +15,13 @@ public interface OwnershipRepository extends CrudRepository<Ownership, Integer> 
             "JOIN Ownership o ON u.id = o.user.id " +
             "WHERE o.book.id = ?1")
     List<String> findUsernamesByBookId(Integer id);
+
+    @Query(value = "SELECT u " +
+            "FROM User u " +
+            "JOIN Ownership o ON u.id = o.user.id " +
+            "WHERE o.book.id = ?1")
+    List<User> findOwnersByBookId(Integer bookId);
+
 
     @Query(value = "SELECT DISTINCT b " +
             "FROM Book b " +
