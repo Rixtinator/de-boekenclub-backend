@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @CrossOrigin(origins = "http://localhost:4200", maxAge = 3600, allowCredentials = "true")
@@ -43,5 +44,32 @@ public class BorrowBooksController {
     @GetMapping("/books/borrow-requests")
     public List<BorrowBooks> getBorrowRequests() {
         return borrowBooksRepository.findBorrowBooksByOwnerIdWithToBorrowUser(userController.getUser().getId());
+    }
+
+    @PutMapping ("/books/borrow-requests/approve/{borrowId}")
+    public HttpStatus approveBorrowRequest(@PathVariable(name = "borrowId") Integer borrowId) {
+        BorrowBooks borrowBooks = borrowBooksRepository.findBorrowBooksById(borrowId).get();
+        User ownerOfBook = borrowBooks.getOwnership().getUser();
+        if (Objects.nonNull(borrowBooks.getBorrowingUser()) || userController.getUser() != ownerOfBook) {
+            // book is already borrowed by someone else or book is not yours to lent
+            return HttpStatus.BAD_REQUEST;
+        } else {
+            borrowBooks.setBorrowingUser(borrowBooks.getToBorrowUser());
+            borrowBooks.setToBorrowUser(null);
+            borrowBooksRepository.save(borrowBooks);
+        }
+        return HttpStatus.ACCEPTED;
+    }
+
+    @DeleteMapping ("/books/borrow-requests/reject/{borrowId}")
+    public HttpStatus rejectBorrowRequest(@PathVariable(name = "borrowId") Integer borrowId) {
+        BorrowBooks borrowBooks = borrowBooksRepository.findBorrowBooksById(borrowId).get();
+        User ownerOfBook = borrowBooks.getOwnership().getUser();
+        if (userController.getUser() != ownerOfBook) {
+            return HttpStatus.BAD_REQUEST;
+        } else {
+            borrowBooksRepository.delete(borrowBooks);
+        }
+        return HttpStatus.ACCEPTED;
     }
 }

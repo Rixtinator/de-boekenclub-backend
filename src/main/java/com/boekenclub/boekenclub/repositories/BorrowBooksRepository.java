@@ -19,4 +19,6 @@ public interface BorrowBooksRepository extends CrudRepository<BorrowBooks, Integ
             "JOIN Ownership o on o.user = bb.ownership.user " +
             "WHERE o.user.id = ?1 AND bb.toBorrowUser IS NOT NULL")
     List<BorrowBooks> findBorrowBooksByOwnerIdWithToBorrowUser(Integer id);
+
+    Optional<BorrowBooks> findBorrowBooksById(Integer id);
 }
