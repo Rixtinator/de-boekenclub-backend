@@ -46,6 +46,11 @@ public class BorrowBooksController {
         return borrowBooksRepository.findBorrowBooksByOwnerIdWithToBorrowUser(userController.getUser().getId());
     }
 
+    @GetMapping("/books/borrowing-books")
+    public List<BorrowBooks> getBorrowingBooks() {
+        return borrowBooksRepository.findBorrowBooksByOwnerIdWithBorrowingUser(userController.getUser().getId());
+    }
+
     @PutMapping ("/books/borrow-requests/approve/{borrowId}")
     public HttpStatus approveBorrowRequest(@PathVariable(name = "borrowId") Integer borrowId) {
         BorrowBooks borrowBooks = borrowBooksRepository.findBorrowBooksById(borrowId).get();
@@ -61,7 +66,7 @@ public class BorrowBooksController {
         return HttpStatus.ACCEPTED;
     }
 
-    @DeleteMapping ("/books/borrow-requests/reject/{borrowId}")
+    @DeleteMapping ("/books/borrow-requests/{borrowId}")
     public HttpStatus rejectBorrowRequest(@PathVariable(name = "borrowId") Integer borrowId) {
         BorrowBooks borrowBooks = borrowBooksRepository.findBorrowBooksById(borrowId).get();
         User ownerOfBook = borrowBooks.getOwnership().getUser();

@@ -20,5 +20,10 @@ public interface BorrowBooksRepository extends CrudRepository<BorrowBooks, Integ
             "WHERE o.user.id = ?1 AND bb.toBorrowUser IS NOT NULL")
     List<BorrowBooks> findBorrowBooksByOwnerIdWithToBorrowUser(Integer id);
 
+    @Query("SELECT bb FROM BorrowBooks bb " +
+            "JOIN Ownership o on o.user = bb.ownership.user " +
+            "WHERE o.user.id = ?1 AND bb.borrowingUser IS NOT NULL")
+    List<BorrowBooks> findBorrowBooksByOwnerIdWithBorrowingUser(Integer id);
+
     Optional<BorrowBooks> findBorrowBooksById(Integer id);
 }
