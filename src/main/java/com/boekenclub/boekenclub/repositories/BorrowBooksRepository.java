@@ -26,4 +26,6 @@ public interface BorrowBooksRepository extends CrudRepository<BorrowBooks, Integ
     List<BorrowBooks> findBorrowBooksByOwnerIdWithBorrowingUser(Integer id);
 
     Optional<BorrowBooks> findBorrowBooksById(Integer id);
+
+    List<BorrowBooks> findBorrowBooksByOwnership(Ownership ownership);
 }

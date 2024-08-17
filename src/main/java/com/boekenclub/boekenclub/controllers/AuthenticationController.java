@@ -22,8 +22,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.stream.Stream;
+import java.util.Objects;
 
 @RestController
 @CrossOrigin (origins = "http://localhost:4200", maxAge = 3600, allowCredentials = "true")
@@ -61,6 +60,9 @@ public class AuthenticationController {
 
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@Valid @RequestBody SignupRequest signupRequest) {
+        if (!secretIsRight(signupRequest.getSecret())) {
+            return ResponseEntity.unprocessableEntity().body(new MessageResponse("Error: secret is wrong"));
+        }
         if (userRepository.existsByEmail(signupRequest.getEmail())) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
         }
@@ -74,6 +76,14 @@ public class AuthenticationController {
         userRepository.save(user);
 
         return ResponseEntity.ok(new MessageResponse("User registered succesfully"));
+    }
+
+    private boolean secretIsRight(String secret) {
+        String secretSentence = "2+2=5";
+        if (Objects.equals(secret, secretSentence)) {
+            return true;
+        }
+        return false;
     }
 
     @PostMapping("/signout")

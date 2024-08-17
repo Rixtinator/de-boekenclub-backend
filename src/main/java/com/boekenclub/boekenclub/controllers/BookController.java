@@ -91,16 +91,6 @@ public class BookController {
         if (users.isEmpty()) {
             throw new IllegalStateException("De lijst met users is leeg, er lijkt iets mis te zijn met het ophalen van vrienden van deze gebruiker.");
         }
-        List<Book> books = ownershipRepository.getBooksFromUserList(users);
-        if (books.isEmpty()) {
-            throw new IllegalStateException("De lijst met books is leeg, er lijkt iets mis te zijn met het ophalen van vrienden van deze gebruiker.");
-        }
-        return books;
+        return ownershipRepository.getBooksFromUserList(users);
     }
-
-    // werkt nu niet omdat book verbonden is aan ownership
-/*    @DeleteMapping("/books/{id}")
-    void delete(@PathVariable Integer id) {
-        bookRepository.deleteById(id);
-    }*/
 }

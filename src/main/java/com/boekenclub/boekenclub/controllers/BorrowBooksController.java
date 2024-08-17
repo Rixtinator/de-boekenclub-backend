@@ -77,4 +77,14 @@ public class BorrowBooksController {
         }
         return HttpStatus.ACCEPTED;
     }
+
+    public void deleteBorrowBooksByOwnership(Ownership ownership) {
+        List<BorrowBooks> borrowBooks = borrowBooksRepository.findBorrowBooksByOwnership(ownership);
+        if (borrowBooks.isEmpty()) {
+            return;
+        }
+        for (BorrowBooks book : borrowBooks) {
+            borrowBooksRepository.delete(book);
+        }
+    }
 }

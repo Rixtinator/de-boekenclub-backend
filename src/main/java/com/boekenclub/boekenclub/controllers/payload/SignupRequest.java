@@ -22,6 +22,10 @@ public class SignupRequest {
     @NotBlank
     private String password;
 
+    // Only for pilot to prevent others from accessing it
+    @NotBlank
+    private String secret;
+
     @Enumerated(EnumType.STRING)
     private Role role;
 }

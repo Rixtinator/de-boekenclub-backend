@@ -22,6 +22,8 @@ public class OwnershipController {
     UserController userController;
     @Autowired
     BookController bookController;
+    @Autowired
+    BorrowBooksController borrowBooksController;
 
     @PostMapping("/books")
     public Book addOwnership(@RequestBody Book book) {
@@ -44,6 +46,7 @@ public class OwnershipController {
     @DeleteMapping("/books/{id}")
     public void deleteOwnership(@PathVariable Integer id) {
         Ownership ownership = ownershipRepository.findOwnershipByBook_IdAndUser_Id(id, userController.getUser().getId());
-        ownershipRepository.deleteById(ownership.getId());
+        borrowBooksController.deleteBorrowBooksByOwnership(ownership);
+        ownershipRepository.delete(ownership);
     }
 }
