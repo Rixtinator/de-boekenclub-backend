@@ -1,17 +1,17 @@
 spring:
   datasource:
-    url: jdbc:mariadb://localhost:8080/de-boekenclub
-    username: boekenclub
+    url: jdbc:postgresql://localhost:5432/de-boekenclub
+    username: username
     password: ${DB_PASSWORD}
-    driver-class-name: org.mariadb.jdbc.Driver
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
     show-sql: false
     properties:
       hibernate:
         format_sql: true
-    database: mysql
-    database-platform: org.hibernate.dialect.MySQL8Dialect
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    database: postgresql
   config:
     import: optional:secrets.yml
