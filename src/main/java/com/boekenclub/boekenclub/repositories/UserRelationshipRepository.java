@@ -14,7 +14,7 @@ public interface UserRelationshipRepository extends CrudRepository<UserRelations
     @Query(value = "SELECT u " +
             "FROM User u " +
             "JOIN UserRelationship r ON u.id = r.userOne.id OR u.id = r.userTwo.id " +
-            "WHERE r.relationshipType = 'FRIENDS' AND r.userOne.id = ?1 OR r.userTwo.id = ?1")
+            "WHERE r.relationshipType = 'FRIENDS' AND (r.userOne.id = ?1 OR r.userTwo.id = ?1)")
     List<User> findAllFriends(Integer id);
 
     // krijg lijst met alle eerste namen van vrienden, exclusief de gebruiker zelf
