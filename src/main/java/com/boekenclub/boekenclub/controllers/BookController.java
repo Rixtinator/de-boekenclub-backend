@@ -87,6 +87,7 @@ public class BookController {
     @GetMapping("/books/users")
     Iterable<Book> getBooksFromUserAndFriends() {
         List<User> users = userRelationshipRepository.findAllFriends(userController.getUser().getId());
+        users.add(userController.getUser());
         if (users.isEmpty()) {
             throw new IllegalStateException("De lijst met users is leeg, er lijkt iets mis te zijn met het ophalen van vrienden van deze gebruiker.");
         }
