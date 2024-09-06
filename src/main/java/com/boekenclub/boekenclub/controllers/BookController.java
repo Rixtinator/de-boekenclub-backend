@@ -49,14 +49,6 @@ public class BookController {
     @GetMapping("/books")
     Iterable<Book> findAll() { return bookRepository.findAll(); }
 
-//    @GetMapping("/books/{id}")
-//    Optional<Pair> getBookAndOwnersByBookId(@PathVariable Integer id){
-//        Optional<Book> book = bookRepository.findById(id);
-//        List<User> owners = ownershipRepository.findOwnersByBookId(id);
-//        Pair bookAndOwners = new Pair<>(book.get(), owners);
-//        return Optional.of(bookAndOwners);
-//    }
-
     @GetMapping("/books/{id}")
     Optional<Book> getBookByBookId(@PathVariable Integer id) {
         Optional<Book> book = bookRepository.findById(id);
