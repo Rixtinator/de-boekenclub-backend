@@ -6,6 +6,7 @@ import com.boekenclub.boekenclub.models.Book;
 import com.boekenclub.boekenclub.repositories.OwnershipRepository;
 import com.boekenclub.boekenclub.repositories.UserRelationshipRepository;
 import com.boekenclub.boekenclub.repositories.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.antlr.v4.runtime.misc.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +18,7 @@ import java.util.Optional;
 @RestController
 @CrossOrigin (origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class BookController {
 
     @Autowired
