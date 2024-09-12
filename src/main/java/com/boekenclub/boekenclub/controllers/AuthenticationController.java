@@ -10,6 +10,7 @@ import com.boekenclub.boekenclub.models.User;
 import com.boekenclub.boekenclub.repositories.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -28,6 +29,7 @@ import java.util.Objects;
 @CrossOrigin (origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
+@Slf4j
 public class AuthenticationController {
 
     @Autowired
@@ -44,6 +46,7 @@ public class AuthenticationController {
 
     @PostMapping("/signin")
     public ResponseEntity<?> signin(@Valid @RequestBody LoginRequest loginRequest) {
+        log.info("Received request to signin");
         if (!userRepository.existsByEmail(loginRequest.getEmail())) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is incorrect"));
         }
@@ -60,6 +63,7 @@ public class AuthenticationController {
 
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@Valid @RequestBody SignupRequest signupRequest) {
+        log.info("Received request to signup");
         if (!secretIsRight(signupRequest.getSecret())) {
             return ResponseEntity.unprocessableEntity().body(new MessageResponse("Error: secret is wrong"));
         }
