@@ -6,6 +6,7 @@ import com.boekenclub.boekenclub.models.enums.RelationshipType;
 import com.boekenclub.boekenclub.repositories.UserRelationshipRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,19 +33,20 @@ public class UserRelationshipController {
     public HttpStatus addFriendRequest(@RequestBody String email) {
         UserRelationship userRelationship = new UserRelationship();
         User askerRequest = userController.getUser();
-        User receiverRequest = userController.getUserByEmail(email);
-        if (receiverRequest == null) {
+        try {
+            User receiverRequest = userController.getUserByEmail(email);
+            Optional<UserRelationship> relationships = userRelationshipRepository.findUserRelationshipByUserOneAndUserTwo(askerRequest.getId(), receiverRequest.getId());
+            if (relationships.isPresent() || askerRequest.equals(receiverRequest)) {
+                return HttpStatus.BAD_REQUEST;
+            }
+            userRelationship.setUserOne(askerRequest); // aanvrager
+            userRelationship.setUserTwo(receiverRequest); // ontvanger
+            userRelationship.setRelationshipType(RelationshipType.REQUESTED);
+            userRelationshipRepository.save(userRelationship);
+            return HttpStatus.CREATED;
+        } catch (UsernameNotFoundException exception) {
             return HttpStatus.NOT_FOUND;
         }
-        Optional<UserRelationship> relationships = userRelationshipRepository.findUserRelationshipByUserOneAndUserTwo(askerRequest.getId(), receiverRequest.getId());
-        if (relationships.isPresent() || askerRequest.equals(receiverRequest)) {
-            return HttpStatus.BAD_REQUEST;
-        }
-        userRelationship.setUserOne(askerRequest); // aanvrager
-        userRelationship.setUserTwo(receiverRequest); // ontvanger
-        userRelationship.setRelationshipType(RelationshipType.REQUESTED);
-        userRelationshipRepository.save(userRelationship);
-        return HttpStatus.CREATED;
     }
 
     @PutMapping("/update-friends")

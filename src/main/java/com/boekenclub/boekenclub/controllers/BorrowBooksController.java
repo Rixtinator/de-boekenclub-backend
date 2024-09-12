@@ -16,7 +16,6 @@ import java.util.Objects;
 @RestController
 @CrossOrigin(origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
 @RequestMapping("/api")
-@RequiredArgsConstructor
 public class BorrowBooksController {
 
     @Autowired

@@ -15,3 +15,6 @@ spring:
     database: postgresql
   config:
     import: optional:secrets.yml
+logging:
+  level:
+    root: INFO

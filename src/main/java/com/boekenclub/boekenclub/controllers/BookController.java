@@ -7,7 +7,9 @@ import com.boekenclub.boekenclub.repositories.OwnershipRepository;
 import com.boekenclub.boekenclub.repositories.UserRelationshipRepository;
 import com.boekenclub.boekenclub.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.antlr.v4.runtime.misc.Pair;
+import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,7 +20,7 @@ import java.util.Optional;
 @RestController
 @CrossOrigin (origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
 @RequestMapping("/api")
-@RequiredArgsConstructor
+@Slf4j
 public class BookController {
 
     @Autowired
@@ -40,25 +42,32 @@ public class BookController {
     UserController userController;
 
     public Book add(@RequestBody Book book) {
+        log.info("Received request to save book " + book);
         return bookRepository.save(book);
     }
 
     @PutMapping("/books")
     Book modify(@RequestBody Book book) {
+        log.info("Received request to update book " + book);
         return bookRepository.save(book);
     }
 
     @GetMapping("/books")
-    Iterable<Book> findAll() { return bookRepository.findAll(); }
+    Iterable<Book> findAll() {
+        log.info("Received request to get all books");
+        return bookRepository.findAll();
+    }
 
     @GetMapping("/books/{id}")
     Optional<Book> getBookByBookId(@PathVariable Integer id) {
+        log.info("Received request to get book with ID: " + id);
         Optional<Book> book = bookRepository.findById(id);
         return book;
     }
 
     @GetMapping("books/{id}/ownerships")
     Pair getOwnwershipsByBookId(@PathVariable Integer id) {
+        log.info("Received request to get ownership of book with ID: " + id);
         List<User> owners = ownershipRepository.findOwnersByBookId(id);
         Iterator<User> iterator = owners.iterator();
         Boolean ownedByUser = false;
@@ -75,11 +84,13 @@ public class BookController {
 
     @GetMapping("/books/user")
     Iterable<Book> getBooksFromUserId() {
+        log.info("Received request to get books from user");
         return ownershipRepository.getBooksFromUserId(userController.getUser().getId());
     }
 
     @GetMapping("/books/users")
     Iterable<Book> getBooksFromUserAndFriends() {
+        log.info("Received request to get books of user and friends");
         List<User> users = userRelationshipRepository.findAllFriends(userController.getUser().getId());
         users.add(userController.getUser());
         if (users.isEmpty()) {
