@@ -46,7 +46,7 @@ public class AuthenticationController {
 
     @PostMapping("/signin")
     public ResponseEntity<?> signin(@Valid @RequestBody LoginRequest loginRequest) {
-        log.info("Received request to signin");
+        log.info("Received request to sign in");
         if (!userRepository.existsByEmail(loginRequest.getEmail())) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is incorrect"));
         }
@@ -63,7 +63,7 @@ public class AuthenticationController {
 
     @PostMapping("/signup")
     public ResponseEntity<?> signup(@Valid @RequestBody SignupRequest signupRequest) {
-        log.info("Received request to signup");
+        log.info("Received request to sign up");
         if (!secretIsRight(signupRequest.getSecret())) {
             return ResponseEntity.unprocessableEntity().body(new MessageResponse("Error: secret is wrong"));
         }
@@ -92,6 +92,7 @@ public class AuthenticationController {
 
     @PostMapping("/signout")
     public ResponseEntity<?> signout() {
+        log.info("Received request to sign out");
         ResponseCookie cookie = jwtService.getCleanCookie();
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(new MessageResponse("You've been signed out!"));
