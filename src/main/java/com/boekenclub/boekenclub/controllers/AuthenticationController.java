@@ -56,6 +56,7 @@ public class AuthenticationController {
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         ResponseCookie jwtCookie = jwtService.generateJwtCookie(userDetails);
+        log.debug("JWT cookies send with request: " + jwtCookie);
 
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
                 .body(new UserInfoResponse(userDetails.getUsername()));
