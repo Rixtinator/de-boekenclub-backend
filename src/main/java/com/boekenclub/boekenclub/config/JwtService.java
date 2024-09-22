@@ -31,7 +31,7 @@ public class JwtService {
 
     public String getJwtFromCookies(HttpServletRequest request) {
         Cookie cookie = WebUtils.getCookie(request, jwtCookie);
-        log.debug("Cookies recieved: " + cookie.getValue());
+        log.info("Cookies recieved: " + cookie.getValue());
         if (cookie != null) {
             return cookie.getValue();
         } else {
@@ -52,6 +52,8 @@ public class JwtService {
                 .path("/api")
                 .maxAge(jwtExpirationMs)
                 .httpOnly(true)
+                .sameSite("none")
+                .secure(true)
                 .build();
         return cookie;
     }
@@ -89,6 +91,7 @@ public class JwtService {
 
     public boolean validateJwtToken(String jwt) {
         try {
+            System.out.println("JWT IS: " + jwt);
             Jwts.parserBuilder().setSigningKey(getSignInKey()).build().parse(jwt);
             return true;
         } catch (MalformedJwtException e) {
