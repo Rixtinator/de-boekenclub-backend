@@ -47,7 +47,7 @@ public class AuthenticationController {
     @PostMapping("/signin")
     public ResponseEntity<?> signin(@Valid @RequestBody LoginRequest loginRequest) {
         log.info("Received request to sign in");
-        if (!userRepository.existsByEmail(loginRequest.getEmail())) {
+        if (Boolean.FALSE.equals(userRepository.existsByEmail(loginRequest.getEmail()))) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is incorrect"));
         }
         Authentication authentication = authenticationManager
@@ -55,11 +55,10 @@ public class AuthenticationController {
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        ResponseCookie jwtCookie = jwtService.generateJwtCookie(userDetails);
-        log.info("JWT cookies send with request: " + jwtCookie);
+        String jwt = jwtService.generateJwt(userDetails);
+        log.info("JWT send with request: " + jwt);
 
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, jwtCookie.toString())
-                .body(new UserInfoResponse(userDetails.getUsername()));
+        return ResponseEntity.ok().body(new UserInfoResponse(userDetails.getUsername(), jwt));
     }
 
     @PostMapping("/signup")
@@ -68,7 +67,7 @@ public class AuthenticationController {
         if (!secretIsRight(signupRequest.getSecret())) {
             return ResponseEntity.unprocessableEntity().body(new MessageResponse("Error: secret is wrong"));
         }
-        if (userRepository.existsByEmail(signupRequest.getEmail())) {
+        if (Boolean.TRUE.equals(userRepository.existsByEmail(signupRequest.getEmail()))) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
         }
 
@@ -85,17 +84,6 @@ public class AuthenticationController {
 
     private boolean secretIsRight(String secret) {
         String secretSentence = "2+2=5";
-        if (Objects.equals(secret, secretSentence)) {
-            return true;
-        }
-        return false;
-    }
-
-    @PostMapping("/signout")
-    public ResponseEntity<?> signout() {
-        log.info("Received request to sign out");
-        ResponseCookie cookie = jwtService.getCleanCookie();
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(new MessageResponse("You've been signed out!"));
+        return Objects.equals(secret, secretSentence);
     }
 }
