@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Objects;
 
 @Slf4j
 @Component
@@ -31,8 +32,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
+        final String jwt;
         try {
-            String jwt = parseJwt(request);
+            jwt = parseJwt(request);
+
             if (jwt != null && jwtService.validateJwtToken(jwt)) {
                 String email = jwtService.extractUsername(jwt);
 
@@ -43,35 +46,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
             }
         } catch (Exception e) {
-            System.out.println("Cannot set user authentication" + e);
+            log.error("Cannot authenticate user: " + e);
         }
-
         filterChain.doFilter(request, response);
     }
 
-//        final String authHeader = request.getHeader("Authorization");
-//        final String jwt;
-//        final String userEmail;
-//        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-//            filterChain.doFilter(request, response);
-//            return;
-//        }
-//        jwt = authHeader.substring(7);
-//        userEmail = jwtService.extractUsername(jwt);
-//        if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-//            UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
-//            if (jwtService.isTokenValid(jwt, userDetails)) {
-//                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-//                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-//                SecurityContextHolder.getContext().setAuthentication(authToken);
-//            }
-//        }
-//        filterChain.doFilter(request, response);
-//    }
-
-    private String parseJwt(HttpServletRequest request) {
-        String jwt = jwtService.getJwtFromCookies(request);
-        log.debug("JWT: " + jwt);
+    private String parseJwt(HttpServletRequest request) throws Exception {
+        String header = request.getHeader("Authorization");
+        if (Objects.isNull(header)) {
+            throw new Exception("Cannot find authorization header");
+        }
+        String jwt = header.substring(7);
+        if (Objects.isNull(jwt)) {
+            throw new Exception("Cannot find jwt in authorization header");
+        }
         return jwt;
     }
 }

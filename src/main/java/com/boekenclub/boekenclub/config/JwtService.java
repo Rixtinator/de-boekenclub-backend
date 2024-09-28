@@ -39,31 +39,14 @@ public class JwtService {
         }
     }
 
-    public ResponseCookie generateJwtCookie(UserDetails userDetails) {
-        String jwts = Jwts
+    public String generateJwt(UserDetails userDetails) {
+        return Jwts
                 .builder()
                 .setSubject(userDetails.getUsername())
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 24))
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                 .compact();
-        ResponseCookie cookie = ResponseCookie
-                .from(jwtCookie, jwts)
-                .path("/api")
-                .maxAge(jwtExpirationMs)
-                .httpOnly(true)
-                .sameSite("none")
-                .secure(true)
-                .build();
-        return cookie;
-    }
-
-    public ResponseCookie getCleanCookie() {
-        ResponseCookie cookie = ResponseCookie
-                .from(jwtCookie, null)
-                .path("/api")
-                .build();
-        return cookie;
     }
 
     public String extractUsername(String token) {
@@ -91,17 +74,17 @@ public class JwtService {
 
     public boolean validateJwtToken(String jwt) {
         try {
-            System.out.println("JWT IS: " + jwt);
+            log.info("JWT IS: " + jwt);
             Jwts.parserBuilder().setSigningKey(getSignInKey()).build().parse(jwt);
             return true;
         } catch (MalformedJwtException e) {
-            System.out.println("Invalid JWT token:" + e.getMessage());
+            log.error("Invalid JWT token:" + e.getMessage());
         } catch (ExpiredJwtException e) {
-            System.out.println("JWT token is expired:" + e.getMessage());
+            log.error("JWT token is expired:" + e.getMessage());
         } catch (UnsupportedJwtException e) {
-            System.out.println("JWT token is unsupported:" + e.getMessage());
+            log.error("JWT token is unsupported:" + e.getMessage());
         } catch (IllegalArgumentException e) {
-            System.out.println("JWT claims string is empty:" + e.getMessage());
+            log.error("JWT claims string is empty:" + e.getMessage());
         }
         return false;
     }
