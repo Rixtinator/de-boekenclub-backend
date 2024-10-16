@@ -3,15 +3,15 @@ package com.boekenclub.boekenclub.controllers;
 import com.boekenclub.boekenclub.models.BorrowBooks;
 import com.boekenclub.boekenclub.models.Ownership;
 import com.boekenclub.boekenclub.models.User;
+import com.boekenclub.boekenclub.models.enums.BorrowSituation;
 import com.boekenclub.boekenclub.repositories.BorrowBooksRepository;
 import com.boekenclub.boekenclub.repositories.OwnershipRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 
 @RestController
 @CrossOrigin(origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
@@ -30,13 +30,15 @@ public class BorrowBooksController {
     @PostMapping("/books/borrow-request/{ownerId}&{bookId}")
     public HttpStatus addRequestBorrowBook(@PathVariable(name = "ownerId") Integer ownerId, @PathVariable(name = "bookId") Integer bookId) {
         BorrowBooks borrowBooks = new BorrowBooks();
+
         User user = userController.getUser();
         Ownership ownership = ownershipRepository.findOwnershipByBook_IdAndUser_Id(bookId, ownerId);
-        if (borrowBooksRepository.findBorrowBooksByOwnershipAndToBorrowUser(ownership, user).isPresent() || borrowBooksRepository.findBorrowBooksByOwnershipAndBorrowingUser(ownership, user).isPresent()) {
+        if (borrowBooksRepository.findBorrowBooksByOwnershipAndToBorrowUser(ownership, user).isPresent()) {
             return HttpStatus.BAD_REQUEST;
         } else {
             borrowBooks.setOwnership(ownership);
             borrowBooks.setToBorrowUser(user);
+            borrowBooks.setBorrowSituation(BorrowSituation.BORROW_REQUEST);
             borrowBooksRepository.save(borrowBooks);
             return HttpStatus.CREATED;
         }
@@ -44,24 +46,29 @@ public class BorrowBooksController {
 
     @GetMapping("/books/borrow-requests")
     public List<BorrowBooks> getBorrowRequests() {
-        return borrowBooksRepository.findBorrowBooksByOwnerIdWithToBorrowUser(userController.getUser().getId());
+        return borrowBooksRepository.findRequestsByOwnerId(userController.getUser().getId());
     }
 
     @GetMapping("/books/borrowing-books")
     public List<BorrowBooks> getBorrowingBooks() {
-        return borrowBooksRepository.findBorrowBooksByOwnerIdWithBorrowingUser(userController.getUser().getId());
+        return borrowBooksRepository.findBorrowingByOwnerId(userController.getUser().getId());
     }
 
     @PutMapping ("/books/borrow-requests/approve/{borrowId}")
     public HttpStatus approveBorrowRequest(@PathVariable(name = "borrowId") Integer borrowId) {
-        BorrowBooks borrowBooks = borrowBooksRepository.findBorrowBooksById(borrowId).get();
+        Optional<BorrowBooks> borrowBooksOptional = borrowBooksRepository.findBorrowBooksById(borrowId);
+        if (borrowBooksOptional.isEmpty()) {
+            // borrow books is not found
+            return HttpStatus.BAD_REQUEST;
+        }
+        BorrowBooks borrowBooks = borrowBooksOptional.get();
+
         User ownerOfBook = borrowBooks.getOwnership().getUser();
-        if (Objects.nonNull(borrowBooks.getBorrowingUser()) || userController.getUser() != ownerOfBook) {
+        if (borrowBooks.getBorrowSituation().equals(BorrowSituation.BORROWING) || userController.getUser() != ownerOfBook) {
             // book is already borrowed by someone else or book is not yours to lent
             return HttpStatus.BAD_REQUEST;
         } else {
-            borrowBooks.setBorrowingUser(borrowBooks.getToBorrowUser());
-            borrowBooks.setToBorrowUser(null);
+            borrowBooks.setBorrowSituation(BorrowSituation.BORROWING);
             borrowBooksRepository.save(borrowBooks);
         }
         return HttpStatus.ACCEPTED;

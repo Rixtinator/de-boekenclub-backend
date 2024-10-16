@@ -78,6 +78,7 @@ public class BookController {
                 ownedByUser = true;
             }
         }
+        // TODO lijst met owners terug geven en in de frontend checken
         Pair bookOwnedBy = new Pair<>(owners, ownedByUser);
         return bookOwnedBy;
     }

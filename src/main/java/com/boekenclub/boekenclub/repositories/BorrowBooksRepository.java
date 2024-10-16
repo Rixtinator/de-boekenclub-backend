@@ -13,17 +13,15 @@ public interface BorrowBooksRepository extends CrudRepository<BorrowBooks, Integ
 
     Optional<BorrowBooks> findBorrowBooksByOwnershipAndToBorrowUser(Ownership ownership, User user);
 
-    Optional<BorrowBooks> findBorrowBooksByOwnershipAndBorrowingUser(Ownership ownership, User user);
+    @Query("SELECT bb FROM BorrowBooks bb " +
+            "JOIN Ownership o on o.user = bb.ownership.user " +
+            "WHERE o.user.id = ?1 AND bb.borrowSituation = 'BORROW_REQUEST'")
+    List<BorrowBooks> findRequestsByOwnerId(Integer id);
 
     @Query("SELECT bb FROM BorrowBooks bb " +
             "JOIN Ownership o on o.user = bb.ownership.user " +
-            "WHERE o.user.id = ?1 AND bb.toBorrowUser IS NOT NULL")
-    List<BorrowBooks> findBorrowBooksByOwnerIdWithToBorrowUser(Integer id);
-
-    @Query("SELECT bb FROM BorrowBooks bb " +
-            "JOIN Ownership o on o.user = bb.ownership.user " +
-            "WHERE o.user.id = ?1 AND bb.borrowingUser IS NOT NULL")
-    List<BorrowBooks> findBorrowBooksByOwnerIdWithBorrowingUser(Integer id);
+            "WHERE o.user.id = ?1 AND bb.borrowSituation = 'BORROWING'")
+    List<BorrowBooks> findBorrowingByOwnerId(Integer id);
 
     Optional<BorrowBooks> findBorrowBooksById(Integer id);
 
