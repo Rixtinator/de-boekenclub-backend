@@ -44,14 +44,25 @@ public class BorrowBooksController {
         }
     }
 
-    @GetMapping("/books/borrow-requests")
-    public List<BorrowBooks> getBorrowRequests() {
+    // overzicht uitlenen boeken
+    @GetMapping("/books/lending-requests")
+    public List<BorrowBooks> getRequestsFromOwnerId() {
         return borrowBooksRepository.findRequestsByOwnerId(userController.getUser().getId());
+    }
+    @GetMapping("/books/lending-books")
+    public List<BorrowBooks> getLendingBooksFromOwnerId() {
+        return borrowBooksRepository.findBorrowingByOwnerId(userController.getUser().getId());
+    }
+
+    // overzicht lenen boeken
+    @GetMapping("/books/borrowing-requests")
+    public List<BorrowBooks> getRequestsFromUser() {
+        return borrowBooksRepository.findRequestsByBorrowingUser(userController.getUser().getId());
     }
 
     @GetMapping("/books/borrowing-books")
-    public List<BorrowBooks> getBorrowingBooks() {
-        return borrowBooksRepository.findBorrowingByOwnerId(userController.getUser().getId());
+    public List<BorrowBooks> getBorrowingBooksFromUser() {
+        return borrowBooksRepository.findLendBooksByBorrowingUser(userController.getUser().getId());
     }
 
     @PutMapping ("/books/borrow-requests/approve/{borrowId}")
@@ -76,7 +87,13 @@ public class BorrowBooksController {
 
     @DeleteMapping ("/books/borrow-requests/{borrowId}")
     public HttpStatus rejectBorrowRequest(@PathVariable(name = "borrowId") Integer borrowId) {
-        BorrowBooks borrowBooks = borrowBooksRepository.findBorrowBooksById(borrowId).get();
+        Optional<BorrowBooks> borrowBooksOptional = borrowBooksRepository.findBorrowBooksById(borrowId);
+        if (borrowBooksOptional.isEmpty()) {
+            // borrow books is not found
+            return HttpStatus.BAD_REQUEST;
+        }
+        BorrowBooks borrowBooks = borrowBooksOptional.get();
+
         User ownerOfBook = borrowBooks.getOwnership().getUser();
         if (userController.getUser() != ownerOfBook) {
             return HttpStatus.BAD_REQUEST;

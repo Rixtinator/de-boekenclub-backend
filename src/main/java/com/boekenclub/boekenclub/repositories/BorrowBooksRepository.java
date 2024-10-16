@@ -23,6 +23,16 @@ public interface BorrowBooksRepository extends CrudRepository<BorrowBooks, Integ
             "WHERE o.user.id = ?1 AND bb.borrowSituation = 'BORROWING'")
     List<BorrowBooks> findBorrowingByOwnerId(Integer id);
 
+    @Query("SELECT bb FROM BorrowBooks bb " +
+            "WHERE bb.toBorrowUser.id = ?1 " +
+            "AND bb.borrowSituation = 'BORROW_REQUEST'")
+    List<BorrowBooks> findRequestsByBorrowingUser(Integer id);
+
+    @Query("SELECT bb FROM BorrowBooks bb " +
+            "WHERE bb.toBorrowUser.id = ?1 " +
+            "AND bb.borrowSituation = 'BORROWING'")
+    List<BorrowBooks> findLendBooksByBorrowingUser(Integer id);
+
     Optional<BorrowBooks> findBorrowBooksById(Integer id);
 
     List<BorrowBooks> findBorrowBooksByOwnership(Ownership ownership);
