@@ -1,5 +1,6 @@
 package com.boekenclub.boekenclub.config;
 
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,7 +32,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull HttpServletRequest request,
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
-    ) throws ServletException, IOException {
+    ) throws IOException, ServletException {
+        if (request.getServletPath().contains("/api/v1/auth")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         final String jwt;
         try {
             jwt = parseJwt(request);
@@ -44,21 +50,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                filterChain.doFilter(request, response);
+            } else {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.getWriter().write("{\"error\": \"Unauthorized: Invalid or missing token\"}");
             }
         } catch (Exception e) {
             log.error("Cannot authenticate user: " + e);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("{\"error\": \"Unauthorized: Invalid or missing token\"}");
         }
-        filterChain.doFilter(request, response);
     }
 
-    private String parseJwt(HttpServletRequest request) throws Exception {
+    private String parseJwt(HttpServletRequest request) throws JwtException {
         String header = request.getHeader("Authorization");
         if (Objects.isNull(header)) {
-            throw new Exception("Cannot find authorization header");
+            throw new JwtException("Cannot find authorization header");
         }
         String jwt = header.substring(7);
         if (Objects.isNull(jwt)) {
-            throw new Exception("Cannot find jwt in authorization header");
+            throw new JwtException("Cannot find jwt in authorization header");
         }
         return jwt;
     }
