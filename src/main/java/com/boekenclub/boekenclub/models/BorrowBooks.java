@@ -1,5 +1,6 @@
 package com.boekenclub.boekenclub.models;
 
+import com.boekenclub.boekenclub.models.enums.BorrowSituation;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -18,10 +19,9 @@ public class BorrowBooks {
     Ownership ownership;
 
     @ManyToOne
-    @JoinColumn(name = "to_borrow_user_id")
+    @JoinColumn(name = "borrow_user")
     User toBorrowUser;
 
-    @ManyToOne
-    @JoinColumn(name = "borrowing_user_id")
-    User borrowingUser;
+    @Enumerated (EnumType.STRING)
+    BorrowSituation borrowSituation;
 }
