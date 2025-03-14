@@ -26,6 +26,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+    private static final String AUTH_PATH = "/api/v1/auth";
+    private static final String AUTH_HEADER = "Authorization";
 
     @Override
     protected void doFilterInternal(
@@ -33,7 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain
     ) throws IOException, ServletException {
-        if (request.getServletPath().contains("/api/v1/auth")) {
+        if (request.getServletPath().contains(AUTH_PATH)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -57,7 +59,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 response.getWriter().write("{\"error\": \"Unauthorized: Invalid or missing token\"}");
             }
         } catch (Exception e) {
-            log.error("Cannot authenticate user: " + e);
+            log.error("Cannot authenticate user: {}", String.valueOf(e));
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
             response.getWriter().write("{\"error\": \"Unauthorized: Invalid or missing token\"}");
@@ -65,7 +67,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private String parseJwt(HttpServletRequest request) throws JwtException {
-        String header = request.getHeader("Authorization");
+        String header = request.getHeader(AUTH_HEADER);
         if (Objects.isNull(header)) {
             throw new JwtException("Cannot find authorization header");
         }
