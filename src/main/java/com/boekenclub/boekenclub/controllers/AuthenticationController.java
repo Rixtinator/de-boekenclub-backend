@@ -1,53 +1,39 @@
 package com.boekenclub.boekenclub.controllers;
 
+import com.boekenclub.boekenclub.config.JwtService;
 import com.boekenclub.boekenclub.controllers.payload.LoginRequest;
 import com.boekenclub.boekenclub.controllers.payload.MessageResponse;
 import com.boekenclub.boekenclub.controllers.payload.SignupRequest;
 import com.boekenclub.boekenclub.controllers.payload.UserInfoResponse;
-import com.boekenclub.boekenclub.config.JwtService;
-import com.boekenclub.boekenclub.models.enums.Role;
-import com.boekenclub.boekenclub.models.User;
-import com.boekenclub.boekenclub.repositories.UserRepository;
+import com.boekenclub.boekenclub.services.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Objects;
 
-@RestController
-@CrossOrigin (origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
-@RequestMapping("/api/v1/auth")
-@RequiredArgsConstructor
 @Slf4j
+@RestController
+@RequestMapping("/api/v1/auth")
+@CrossOrigin (origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
+@RequiredArgsConstructor
 public class AuthenticationController {
 
-    @Autowired
-    AuthenticationManager authenticationManager;
-
-    @Autowired
-    JwtService jwtService;
-
-    @Autowired
-    UserRepository userRepository;
-
-    @Autowired
-    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final UserService userService;
 
     @PostMapping("/signin")
     public ResponseEntity<?> signin(@Valid @RequestBody LoginRequest loginRequest) {
         log.info("Received request to sign in");
-        if (Boolean.FALSE.equals(userRepository.existsByEmail(loginRequest.getEmail()))) {
+        if (Boolean.FALSE.equals(userService.userExists(loginRequest.getEmail()))) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is incorrect"));
         }
         Authentication authentication = authenticationManager
@@ -67,18 +53,10 @@ public class AuthenticationController {
         if (!secretIsRight(signupRequest.getSecret())) {
             return ResponseEntity.unprocessableEntity().body(new MessageResponse("Error: secret is wrong"));
         }
-        if (Boolean.TRUE.equals(userRepository.existsByEmail(signupRequest.getEmail()))) {
+        if (Boolean.TRUE.equals(userService.userExists(signupRequest.getEmail()))) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
         }
-
-        signupRequest.setRole(Role.USER);
-        User user = new User(signupRequest.getFirstname(),
-                signupRequest.getLastname(),
-                signupRequest.getEmail(),
-                passwordEncoder.encode(signupRequest.getPassword()),
-                signupRequest.getRole());
-        userRepository.save(user);
-
+        userService.saveUserBySignupRequest(signupRequest);
         return ResponseEntity.ok(new MessageResponse("User registered succesfully"));
     }
 
