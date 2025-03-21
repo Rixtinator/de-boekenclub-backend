@@ -1,52 +1,38 @@
 package com.boekenclub.boekenclub.controllers;
 
 import com.boekenclub.boekenclub.models.Book;
-import com.boekenclub.boekenclub.models.Ownership;
-import com.boekenclub.boekenclub.models.User;
-import com.boekenclub.boekenclub.repositories.BookRepository;
-import com.boekenclub.boekenclub.repositories.OwnershipRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.boekenclub.boekenclub.models.dto.BookOwnershipDto;
+import com.boekenclub.boekenclub.services.OwnershipService;
+import com.boekenclub.boekenclub.services.UserService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+@Slf4j
 @RestController
 @CrossOrigin(origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class OwnershipController {
 
-    @Autowired
-    OwnershipRepository ownershipRepository;
-    @Autowired
-    BookRepository bookRepository;
-
-    @Autowired
-    UserController userController;
-    @Autowired
-    BookController bookController;
-    @Autowired
-    BorrowBooksController borrowBooksController;
+    private final UserService userService;
+    private final OwnershipService ownershipService;
 
     @PostMapping("/books")
     public Book addOwnership(@RequestBody Book book) {
-        Book excistingBook = bookRepository.findByTitleAndAuthor(book.getTitle(), book.getAuthor());
-        if (excistingBook == null) {
-            System.out.println("boek nog niet aanwezig, wordt nu voor je opgeslagen");
-            excistingBook = bookController.add(book);
-        }
-        saveOwnership(excistingBook, userController.getUser());
-        return excistingBook;
+        log.info("Received request to add ownership and book with title: {}", book.getTitle());
+        return ownershipService.addOwnership(book, userService.getUser());
     }
 
-    public void saveOwnership(Book book, User user) {
-        Ownership ownership = new Ownership();
-        ownership.setBook(book);
-        ownership.setUser(user);
-        ownershipRepository.save(ownership);
+    @GetMapping("books/{id}/ownerships")
+    public BookOwnershipDto getOwnershipsByBookId(@PathVariable Integer id) {
+        log.info("Received request to get ownerships of book with ID: {}", id);
+        return ownershipService.getOwnershipsByBookId(id, userService.getUser().getId());
     }
 
     @DeleteMapping("/books/{id}")
     public void deleteOwnership(@PathVariable Integer id) {
-        Ownership ownership = ownershipRepository.findOwnershipByBook_IdAndUser_Id(id, userController.getUser().getId());
-        borrowBooksController.deleteBorrowBooksByOwnership(ownership);
-        ownershipRepository.delete(ownership);
+        log.info("Received request to delete ownership with ID: {}", id);
+        ownershipService.deleteOwnership(id, userService.getUser().getId());
     }
 }

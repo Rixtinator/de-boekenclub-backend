@@ -5,8 +5,10 @@ import com.boekenclub.boekenclub.models.Ownership;
 import com.boekenclub.boekenclub.models.User;
 import com.boekenclub.boekenclub.models.enums.BorrowSituation;
 import com.boekenclub.boekenclub.repositories.BorrowBooksRepository;
-import com.boekenclub.boekenclub.repositories.OwnershipRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.boekenclub.boekenclub.services.BorrowBooksService;
+import com.boekenclub.boekenclub.services.OwnershipService;
+import com.boekenclub.boekenclub.services.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,30 +18,22 @@ import java.util.Optional;
 @RestController
 @CrossOrigin(origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class BorrowBooksController {
 
-    @Autowired
-    UserController userController;
-
-    @Autowired
-    BorrowBooksRepository borrowBooksRepository;
-
-    @Autowired
-    OwnershipRepository ownershipRepository;
+    private final UserService userService;
+    private final OwnershipService ownershipService;
+    private final BorrowBooksService borrowBooksService;
+    private final BorrowBooksRepository borrowBooksRepository;
 
     @PostMapping("/books/borrow-request/{ownerId}&{bookId}")
     public HttpStatus addRequestBorrowBook(@PathVariable(name = "ownerId") Integer ownerId, @PathVariable(name = "bookId") Integer bookId) {
-        BorrowBooks borrowBooks = new BorrowBooks();
-
-        User user = userController.getUser();
-        Ownership ownership = ownershipRepository.findOwnershipByBook_IdAndUser_Id(bookId, ownerId);
-        if (borrowBooksRepository.findBorrowBooksByOwnershipAndToBorrowUser(ownership, user).isPresent()) {
+        User user = userService.getUser();
+        Ownership ownership = ownershipService.findOwnershipByBookIdAndUserId(bookId, ownerId);
+        if (borrowBooksService.isBookPresent(ownership, user)) {
             return HttpStatus.BAD_REQUEST;
         } else {
-            borrowBooks.setOwnership(ownership);
-            borrowBooks.setToBorrowUser(user);
-            borrowBooks.setBorrowSituation(BorrowSituation.BORROW_REQUEST);
-            borrowBooksRepository.save(borrowBooks);
+            borrowBooksService.saveBorrowRequest(ownership, user);
             return HttpStatus.CREATED;
         }
     }
@@ -47,22 +41,23 @@ public class BorrowBooksController {
     // overzicht uitlenen boeken
     @GetMapping("/books/lending-requests")
     public List<BorrowBooks> getRequestsFromOwnerId() {
-        return borrowBooksRepository.findRequestsByOwnerId(userController.getUser().getId());
+        return borrowBooksRepository.findRequestsByOwnerId(userService.getUser().getId());
     }
+
     @GetMapping("/books/lending-books")
     public List<BorrowBooks> getLendingBooksFromOwnerId() {
-        return borrowBooksRepository.findBorrowingByOwnerId(userController.getUser().getId());
+        return borrowBooksRepository.findBorrowingByOwnerId(userService.getUser().getId());
     }
 
     // overzicht lenen boeken
     @GetMapping("/books/borrowing-requests")
     public List<BorrowBooks> getRequestsFromUser() {
-        return borrowBooksRepository.findRequestsByBorrowingUser(userController.getUser().getId());
+        return borrowBooksRepository.findRequestsByBorrowingUser(userService.getUser().getId());
     }
 
     @GetMapping("/books/borrowing-books")
     public List<BorrowBooks> getBorrowingBooksFromUser() {
-        return borrowBooksRepository.findLendBooksByBorrowingUser(userController.getUser().getId());
+        return borrowBooksRepository.findLendBooksByBorrowingUser(userService.getUser().getId());
     }
 
     @PutMapping ("/books/borrow-requests/approve/{borrowId}")
@@ -75,7 +70,7 @@ public class BorrowBooksController {
         BorrowBooks borrowBooks = borrowBooksOptional.get();
 
         User ownerOfBook = borrowBooks.getOwnership().getUser();
-        if (borrowBooks.getBorrowSituation().equals(BorrowSituation.BORROWING) || userController.getUser() != ownerOfBook) {
+        if (borrowBooks.getBorrowSituation().equals(BorrowSituation.BORROWING) || userService.getUser() != ownerOfBook) {
             // book is already borrowed by someone else or book is not yours to lent
             return HttpStatus.BAD_REQUEST;
         } else {
@@ -95,21 +90,11 @@ public class BorrowBooksController {
         BorrowBooks borrowBooks = borrowBooksOptional.get();
 
         User ownerOfBook = borrowBooks.getOwnership().getUser();
-        if (userController.getUser() != ownerOfBook) {
+        if (userService.getUser() != ownerOfBook) {
             return HttpStatus.BAD_REQUEST;
         } else {
             borrowBooksRepository.delete(borrowBooks);
         }
         return HttpStatus.ACCEPTED;
-    }
-
-    public void deleteBorrowBooksByOwnership(Ownership ownership) {
-        List<BorrowBooks> borrowBooks = borrowBooksRepository.findBorrowBooksByOwnership(ownership);
-        if (borrowBooks.isEmpty()) {
-            return;
-        }
-        for (BorrowBooks book : borrowBooks) {
-            borrowBooksRepository.delete(book);
-        }
     }
 }
