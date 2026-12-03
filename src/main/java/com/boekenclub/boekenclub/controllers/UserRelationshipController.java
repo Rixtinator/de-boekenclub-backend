@@ -24,12 +24,6 @@ public class UserRelationshipController {
     private final UserService userService;
     private final UserRelationshipRepository userRelationshipRepository;
 
-    @PostMapping("/friends")
-    public HttpStatus add(@RequestBody UserRelationship userRelationship) {
-        userRelationshipService.saveUserRelationship(userRelationship);
-        return HttpStatus.CREATED;
-    }
-
     @PostMapping("/add-new-friends")
     public HttpStatus addFriendRequest(@RequestBody String email) {
         UserRelationship userRelationship = new UserRelationship();

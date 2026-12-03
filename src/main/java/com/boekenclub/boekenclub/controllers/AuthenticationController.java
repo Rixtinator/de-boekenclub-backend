@@ -33,7 +33,7 @@ public class AuthenticationController {
     @PostMapping("/signin")
     public ResponseEntity<?> signin(@Valid @RequestBody LoginRequest loginRequest) {
         log.info("Received request to sign in");
-        if (Boolean.FALSE.equals(userService.userExists(loginRequest.getEmail()))) {
+        if (!userService.userExists(loginRequest.getEmail())) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is incorrect"));
         }
         Authentication authentication = authenticationManager
@@ -42,7 +42,7 @@ public class AuthenticationController {
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String jwt = jwtService.generateJwt(userDetails);
-        log.info("JWT send with request: " + jwt);
+        log.info("JWT send with request: {}", jwt);
 
         return ResponseEntity.ok().body(new UserInfoResponse(userDetails.getUsername(), jwt));
     }
@@ -53,7 +53,7 @@ public class AuthenticationController {
         if (!secretIsRight(signupRequest.getSecret())) {
             return ResponseEntity.unprocessableEntity().body(new MessageResponse("Error: secret is wrong"));
         }
-        if (Boolean.TRUE.equals(userService.userExists(signupRequest.getEmail()))) {
+        if (userService.userExists(signupRequest.getEmail())) {
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
         }
         userService.saveUserBySignupRequest(signupRequest);

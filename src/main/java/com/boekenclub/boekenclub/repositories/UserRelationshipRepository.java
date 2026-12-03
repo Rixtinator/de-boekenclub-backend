@@ -32,7 +32,7 @@ public interface UserRelationshipRepository extends CrudRepository<UserRelations
             "AND NOT u.id = ?1")
     List<User> findAllRequestUsersFromUserId(Integer id);
 
-    @Query(value = "SELECT r.id " +
+    @Query(value = "SELECT r " +
             "FROM UserRelationship r " +
             "JOIN User u ON u.id = r.userOne.id OR u.id = r.userTwo.id " +
             "WHERE (r.userOne.id = ?1 AND r.userTwo.id = ?2) " +

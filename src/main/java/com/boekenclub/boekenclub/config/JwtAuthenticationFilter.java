@@ -44,7 +44,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             jwt = parseJwt(request);
 
-            if (jwt != null && jwtService.validateJwtToken(jwt)) {
+            if (jwtService.validateJwtToken(jwt)) {
                 String email = jwtService.extractUsername(jwt);
 
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
@@ -71,10 +71,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (Objects.isNull(header)) {
             throw new JwtException("Cannot find authorization header");
         }
-        String jwt = header.substring(7);
-        if (Objects.isNull(jwt)) {
-            throw new JwtException("Cannot find jwt in authorization header");
-        }
-        return jwt;
+        return header.substring(7);
     }
 }

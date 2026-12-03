@@ -22,6 +22,7 @@ public class BookController {
     private final BookService bookService;
     private final UserRelationshipService userRelationshipService;
 
+    // TODO: check op ownership?
     @PutMapping("/books")
     Book modify(@RequestBody Book book) {
         log.info("Received request to update book {}", book);
@@ -51,9 +52,6 @@ public class BookController {
         log.info("Received request to get books of user and friends");
         List<User> users = userRelationshipService.findFriendsOfUser(userService.getUser().getId());
         users.add(userService.getUser());
-        if (users.isEmpty()) {
-            throw new IllegalStateException("De lijst met users is leeg, er lijkt iets mis te zijn met het ophalen van vrienden van deze gebruiker.");
-        }
         return bookService.getBooksFromUserList(users);
     }
 }
