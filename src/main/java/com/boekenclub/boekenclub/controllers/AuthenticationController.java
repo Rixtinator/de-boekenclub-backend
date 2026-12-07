@@ -22,7 +22,6 @@ import java.util.Objects;
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/auth")
-@CrossOrigin (origins = {"http://localhost:4200", "https://de-boekenkast-angular.vercel.app"}, maxAge = 3600, allowCredentials = "true")
 @RequiredArgsConstructor
 public class AuthenticationController {
 
